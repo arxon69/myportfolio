@@ -1,24 +1,29 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, Github, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { SectionTitle } from "./Reveal";
 
 export function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const isSubmitting = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting.current) return;
+
+    isSubmitting.current = true;
     setStatus("sending");
 
     const form = event.currentTarget;
-    const formData = new FormData(form);
-    formData.set("form-name", "portfolio-feedback");
-
-    const body = new URLSearchParams();
-    formData.forEach((value, key) => body.append(key, String(value)));
 
     try {
-      const response = await fetch("/", {
+      const formData = new FormData(form);
+      formData.set("form-name", "portfolio-feedback");
+
+      const body = new URLSearchParams();
+      formData.forEach((value, key) => body.append(key, String(value)));
+
+      const response = await fetch("/__forms.html", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: body.toString(),
@@ -33,6 +38,8 @@ export function Contact() {
     } catch (error) {
       console.error("Contact form submission failed:", error);
       setStatus("error");
+    } finally {
+      isSubmitting.current = false;
     }
   }
 
@@ -95,6 +102,7 @@ export function Contact() {
         <motion.form
           name="portfolio-feedback"
           method="POST"
+          action="/__forms.html"
           data-netlify="true"
           netlify-honeypot="bot-field"
           onSubmit={handleSubmit}
