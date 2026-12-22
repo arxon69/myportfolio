@@ -1,0 +1,1 @@
+- Keep the pointer-following color glow in the portfolio Cursor and its semantic-color styling in src/styles.css; it must not intercept clicks and only appears on fine, hover-capable pointers.
